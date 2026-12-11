@@ -1,0 +1,7 @@
+[tool.ruff]
+line-length = 120
+exclude = ["*_pb2.py", "JXE_X.py", "JXE_X2.py"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+python_files = ["test_*.py", "*_test.py"]

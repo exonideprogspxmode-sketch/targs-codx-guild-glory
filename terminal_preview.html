@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="rgb(16, 21, 19)" />
+    <title>EXONIDE CODEX | Console Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: rgb(16, 21, 19);
+        --surface: rgb(23, 30, 27);
+        --surface-raised: rgb(29, 38, 34);
+        --border: rgb(48, 61, 55);
+        --ink: rgb(237, 244, 239);
+        --subtle: rgb(169, 184, 175);
+        --quiet: rgb(119, 135, 126);
+        --mint: rgb(164, 243, 207);
+        --mint-strong: rgb(101, 217, 167);
+        --lime: rgb(211, 239, 133);
+        --sky: rgb(144, 217, 232);
+        --coral: rgb(255, 154, 131);
+        --mono: "DM Mono", "SFMono-Regular", Consolas, monospace;
+        --sans: "Manrope", "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(
+            ellipse at 12% 0%,
+            rgba(101, 217, 167, 0.1),
+            transparent 34rem
+          ),
+          radial-gradient(
+            ellipse at 100% 100%,
+            rgba(144, 217, 232, 0.06),
+            transparent 30rem
+          ),
+          var(--canvas);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .shell {
+        width: min(1120px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 38px 0 52px;
+      }
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 42px;
+      }
+      .identity {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .mark {
+        display: grid;
+        width: 42px;
+        aspect-ratio: 1;
+        place-items: center;
+        border: 1px solid rgba(164, 243, 207, 0.46);
+        border-radius: 12px;
+        color: var(--mint);
+        background: linear-gradient(145deg, rgb(38, 53, 46), rgb(24, 33, 29));
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0;
+        box-shadow:
+          inset 0 1px rgba(255, 255, 255, 0.07),
+          0 8px 26px rgba(0, 0, 0, 0.24);
+      }
+      .brand {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+      }
+      .brand-sub {
+        margin-top: 3px;
+        color: var(--quiet);
+        font: 10px var(--mono);
+        letter-spacing: 0.3px;
+      }
+      .preview-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 11px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--subtle);
+        background: rgba(23, 30, 27, 0.8);
+        font: 10px var(--mono);
+      }
+      .preview-tag::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--lime);
+        content: "";
+        box-shadow: 0 0 10px rgba(211, 239, 133, 0.5);
+      }
+
+      .intro {
+        margin-bottom: 22px;
+      }
+      .eyebrow {
+        margin-bottom: 10px;
+        color: var(--mint-strong);
+        font: 10px var(--mono);
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(26px, 4vw, 36px);
+        font-weight: 700;
+        letter-spacing: 0;
+        line-height: 1.18;
+      }
+      .intro p {
+        max-width: 610px;
+        margin: 10px 0 0;
+        color: var(--subtle);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .console {
+        overflow: hidden;
+        border: 1px solid rgb(53, 68, 60);
+        border-radius: 12px;
+        background: rgb(17, 23, 20);
+        box-shadow:
+          0 28px 80px rgba(0, 0, 0, 0.36),
+          0 1px rgba(255, 255, 255, 0.04) inset;
+        animation: enter 0.48s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      }
+      .console-bar {
+        display: flex;
+        min-height: 53px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 0 17px;
+        border-bottom: 1px solid rgb(41, 52, 46);
+        background: linear-gradient(180deg, rgb(28, 36, 32), rgb(24, 32, 28));
+      }
+      .bar-left,
+      .bar-right {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+      .window-dots {
+        display: flex;
+        gap: 5px;
+      }
+      .window-dots i {
+        width: 7px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: rgb(82, 96, 87);
+      }
+      .window-dots i:first-child {
+        background: rgb(255, 154, 131);
+      }
+      .window-dots i:nth-child(2) {
+        background: rgb(232, 200, 120);
+      }
+      .window-dots i:last-child {
+        background: rgb(130, 214, 168);
+      }
+      .console-name {
+        color: rgb(216, 229, 220);
+        font: 11px var(--mono);
+      }
+      .read-only {
+        color: var(--quiet);
+        font: 10px var(--mono);
+      }
+      .read-only span {
+        color: var(--mint);
+      }
+      .terminal-body {
+        padding: 23px 24px 25px;
+      }
+      .session-line {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-bottom: 20px;
+        color: var(--quiet);
+        font: 11px var(--mono);
+      }
+      .session-line strong {
+        color: var(--sky);
+        font-weight: 500;
+      }
+      .log-list {
+        display: grid;
+        gap: 12px;
+      }
+      .log-row {
+        display: grid;
+        grid-template-columns: 78px 67px minmax(0, 1fr);
+        align-items: baseline;
+        gap: 12px;
+        font: 12px/1.65 var(--mono);
+      }
+      .time {
+        color: rgb(117, 134, 123);
+      }
+      .level {
+        color: var(--mint);
+      }
+      .level.info {
+        color: var(--sky);
+      }
+      .level.notice {
+        color: var(--lime);
+      }
+      .message {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: rgb(198, 210, 202);
+      }
+      .message .value {
+        color: var(--mint);
+      }
+      .message .muted {
+        color: var(--quiet);
+      }
+      .message .accent {
+        color: var(--coral);
+      }
+      .prompt {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        margin-top: 23px;
+        padding-top: 17px;
+        border-top: 1px solid rgb(41, 52, 46);
+        color: var(--quiet);
+        font: 12px var(--mono);
+      }
+      .prompt b {
+        color: var(--mint-strong);
+        font-weight: 500;
+      }
+      .caret {
+        display: inline-block;
+        width: 7px;
+        height: 14px;
+        vertical-align: -2px;
+        background: var(--mint);
+        opacity: 0.8;
+        animation: blink 1.15s steps(2, start) infinite;
+      }
+      .footnote {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 13px;
+        color: var(--quiet);
+        font: 10px var(--mono);
+      }
+
+      @keyframes enter {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @keyframes blink {
+        to {
+          visibility: hidden;
+        }
+      }
+      @media (max-width: 600px) {
+        .shell {
+          width: min(100% - 28px, 1120px);
+          padding-top: 22px;
+        }
+        .masthead {
+          margin-bottom: 34px;
+        }
+        .preview-tag {
+          padding: 7px 9px;
+          font-size: 9px;
+        }
+        .brand {
+          font-size: 11px;
+        }
+        .console-bar {
+          min-height: 48px;
+          padding: 0 12px;
+        }
+        .bar-left,
+        .bar-right {
+          gap: 8px;
+        }
+        .console-name,
+        .read-only {
+          font-size: 9px;
+        }
+        .terminal-body {
+          padding: 17px 13px 20px;
+        }
+        .log-list {
+          gap: 11px;
+        }
+        .log-row {
+          grid-template-columns: 64px 53px minmax(0, 1fr);
+          gap: 7px;
+          font-size: 10px;
+        }
+        .session-line,
+        .prompt {
+          font-size: 10px;
+        }
+        .footnote {
+          flex-direction: column;
+          gap: 5px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="identity">
+          <div class="mark" aria-hidden="true">EX</div>
+          <div>
+            <div class="brand">EXONIDE CODEX</div>
+            <div class="brand-sub">CONSOLE INTERFACE</div>
+          </div>
+        </div>
+        <div class="preview-tag">STATIC PREVIEW</div>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">Interface study / 01</div>
+        <h1 id="page-title">System console</h1>
+        <p>
+          A refined terminal treatment with clear hierarchy, readable status
+          colors, and a compact layout that adapts cleanly to smaller screens.
+        </p>
+      </section>
+
+      <section class="console" aria-label="Sample terminal output">
+        <div class="console-bar">
+          <div class="bar-left">
+            <span class="window-dots" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+            <span class="console-name">preview.log</span>
+          </div>
+          <div class="bar-right">
+            <span class="read-only"><span>●</span> SAMPLE OUTPUT</span>
+          </div>
+        </div>
+        <div class="terminal-body">
+          <div class="session-line">
+            <span>SESSION</span><strong>LOCAL PREVIEW</strong><span>·</span
+            ><span>MODE</span><strong>READ ONLY</strong>
+          </div>
+          <div
+            class="log-list"
+            role="list"
+            aria-label="Example system messages"
+          >
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:02</span
+              ><span class="level info">[INFO]</span
+              ><span class="message">Console interface initialized</span>
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:02</span
+              ><span class="level">[READY]</span
+              ><span class="message"
+                >Theme loaded <span class="value">obsidian / mint</span></span
+              >
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:03</span
+              ><span class="level info">[INFO]</span
+              ><span class="message"
+                >Typography set to <span class="value">Manrope</span> and
+                <span class="value">DM Mono</span></span
+              >
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:03</span
+              ><span class="level notice">[NOTICE]</span
+              ><span class="message">This page uses fixed sample content</span>
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:04</span
+              ><span class="level info">[INFO]</span
+              ><span class="message">No remote services connected</span>
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:04</span
+              ><span class="level">[READY]</span
+              ><span class="message"
+                >Responsive layout checks passed
+                <span class="muted">(desktop / mobile)</span></span
+              >
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:05</span
+              ><span class="level notice">[NOTICE]</span
+              ><span class="message"
+                >Interaction state <span class="accent">read-only</span></span
+              >
+            </div>
+            <div class="log-row" role="listitem">
+              <span class="time">09:41:05</span
+              ><span class="level">[READY]</span
+              ><span class="message">Preview complete</span>
+            </div>
+          </div>
+          <div class="prompt">
+            <b>preview</b><span>›</span
+            ><span class="muted">waiting for input</span
+            ><span class="caret" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+      <footer class="footnote">
+        <span>EXONIDE CODEX · UI PREVIEW</span
+        ><span>STATIC SAMPLE · NO LIVE CONNECTION</span>
+      </footer>
+    </main>
+  </body>
+</html>
